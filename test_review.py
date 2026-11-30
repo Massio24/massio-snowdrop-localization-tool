@@ -34,7 +34,7 @@ class ReviewTests(unittest.TestCase):
             self.assertEqual([x.read_bytes() for x in (l,r)],before)
             self.assertEqual(po_stats(a,dest/'left.po')['approved'],3)
             self.assertEqual(po_stats(a,dest/'left.po')['fuzzy'],1)
-            app=App(); app.withdraw()
+            app=App(p/"gui-test-settings.json"); app.withdraw()
             try:
                 app.last_sync=out
                 win=ReviewWindow(app,Review(out)); app.update(); win.choose('left')

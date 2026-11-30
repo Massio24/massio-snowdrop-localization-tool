@@ -16,7 +16,7 @@ class GuiTests(unittest.TestCase):
             data=core.build(7,[core.Record(bytes.fromhex(rid)+bytes(16),'Test')]); a.write_bytes(data); b.write_bytes(data)
             def po(path,t): path.write_text(f'msgctxt "{rid}"\nmsgid "Test"\nmsgstr "{t}"\n',encoding='utf-8')
             po(pl,'Тест'); po(pr,''); before=[x.read_bytes() for x in (a,b,pl,pr)]
-            app=App(); app.withdraw()
+            app=App(p/"gui-test-settings.json"); app.withdraw()
             def fields(action,**values):
                 for k,v in values.items(): app.forms[action][k].set(str(v))
             def run(action,apply=False):
