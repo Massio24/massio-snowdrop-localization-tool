@@ -63,4 +63,17 @@ Massio Snowdrop Localization Tool — неофіційна програма дл
 
 ## Disclaimer and license status
 
-This independent project is not affiliated with or endorsed by Ubisoft. No original game assets, third-party translations, or mod-loader binaries are distributed here. The project is currently in private pre-release preparation; a distribution license has not yet been selected.
+This independent project is not affiliated with or endorsed by Ubisoft. No original game assets, third-party translations, or mod-loader binaries are distributed here. The project is currently in private pre-release preparation.
+
+## License / Ліцензія
+
+Copyright © 2026 Massio Localizations. The Software is licensed under the **Massio Localizations Software License 1.0 (MLSL-1.0)**, a custom source-available license, not an OSI-approved open-source license.
+
+- Free non-commercial use and personal modifications are permitted.
+- Sale of the Software and use for paid localizations or other commercial activities require prior written permission.
+- Distribution of modified versions requires prior written permission, subject to the GitHub platform terms.
+- Voluntary donations for freely accessible localizations are permitted under the conditions of the license.
+
+Read the full [English license](LICENSE) and [Ukrainian version](LICENSE.uk.md). The full license terms apply.
+
+Програма поширюється за власною ліцензією Massio Localizations Software License 1.0: безкоштовне некомерційне використання, добровільні пожертви за безкоштовні локалізації та модифікації для власних потреб дозволено. Поширення змінених версій, продаж і комерційне використання потребують попереднього письмового дозволу з урахуванням умов GitHub. Докладніше — в [українській версії ліцензії](LICENSE.uk.md).
