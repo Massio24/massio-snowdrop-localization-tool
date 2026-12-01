@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Massio Snowdrop Localization Tool 0.2 — Python 3.10+, stdlib only."""
+"""Massio Snowdrop Localization Tool — Python 3.10+, stdlib only."""
 import argparse
 import ast
 from collections import Counter
@@ -9,8 +9,9 @@ from pathlib import Path
 import re
 import struct
 import sys
+from target_languages import LANGUAGES
 
-VERSION = '0.2.0'
+from app_version import ENGINE_VERSION as VERSION, PROJECT_ID
 WIDTH = {6: 24, 7: 32}
 TAG = re.compile(r'<[^<>\r\n]+>')
 VAR = re.compile(r'\{[^{}\r\n]+\}|%(?:\d+\$)?[-+0 #]*\d*(?:\.\d+)?[diouxXeEfFgGcs]|\[pause\]')
@@ -180,7 +181,9 @@ def export_po(args):
     print('Записів:',len(base), 'пропущено пошкоджених:', len(skipped))
     for item in skipped: print('Пропущено:', *item)
     lines = ['msgid ""', 'msgstr ""']
-    for field in ['Project-Id-Version: Massio Snowdrop 0.2\n','Language: uk\n','MIME-Version: 1.0\n','Content-Type: text/plain; charset=UTF-8\n','Content-Transfer-Encoding: 8bit\n','Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n']:
+    target = getattr(args, 'language', 'uk')
+    if target not in LANGUAGES: raise ValueError('Непідтримувана цільова мова.')
+    for field in [f'Project-Id-Version: {PROJECT_ID}\n',f'Language: {target}\n','MIME-Version: 1.0\n','Content-Type: text/plain; charset=UTF-8\n','Content-Transfer-Encoding: 8bit\n',f'Plural-Forms: {LANGUAGES[target][2]}\n']:
         lines.append(po_quote(field))
     seeded = 0
     for r in base:
@@ -238,7 +241,7 @@ def main():
     parser = argparse.ArgumentParser(description=f'Massio Snowdrop Localization Tool {VERSION}')
     sub = parser.add_subparsers(dest='cmd',required=True)
     p = sub.add_parser('verify'); p.add_argument('original',type=Path); p.set_defaults(run=verify)
-    p = sub.add_parser('export'); p.add_argument('original',type=Path); p.add_argument('output',type=Path); p.add_argument('--reference',type=Path); p.add_argument('--recover-reference',action='store_true'); p.set_defaults(run=export_po)
+    p = sub.add_parser('export'); p.add_argument('original',type=Path); p.add_argument('output',type=Path); p.add_argument('--language',choices=LANGUAGES,default='uk',help='Target gettext catalog language'); p.add_argument('--reference',type=Path); p.add_argument('--recover-reference',action='store_true'); p.set_defaults(run=export_po)
     p = sub.add_parser('import'); p.add_argument('original',type=Path); p.add_argument('po',type=Path); p.add_argument('output',type=Path); p.set_defaults(run=import_po)
     p = sub.add_parser('sync', help='Безпечна двостороння синхронізація PO субтитрів')
     for name in ('original_left','original_right','po_left','po_right','output'):

@@ -1,11 +1,15 @@
 """GUI translations and local language preference. Core reports remain unchanged."""
 import json
 import os
+from target_languages import LANGUAGES
 from pathlib import Path
 
-EN = {'Готово до роботи': 'Ready',
- 'Localization Tool  v0.5.0 Alpha  •  рушій 0.2.0  •  Massio Localizations': 'Localization Tool  v0.5.0 '
-                                                                             'Alpha  •  engine 0.2.0  •  '
+EN = {'Вирізати':'Cut', 'Копіювати':'Copy', 'Вставити':'Paste',
+ 'Видалити':'Delete', 'Виділити все':'Select all',
+ 'Готово до роботи': 'Ready',
+ 'Попередження оформлення: ': 'Branding warning: ',
+ 'Localization Tool  v0.6.2 Alpha  •  рушій 0.2.2  •  Massio Localizations': 'Localization Tool  v0.6.2 '
+                                                                             'Alpha  •  engine 0.2.2  •  '
                                                                              'Massio Localizations',
  'Папка проєкту': 'Project folder',
  'Обрати…': 'Browse…',
@@ -237,18 +241,65 @@ def error_text(text):
     if text.startswith('Некоректний переклад: '):
         return EN['Некоректний переклад: ']+', '.join(EN.get(x,x) for x in text.split(': ',1)[1].split(', '))
     if text.startswith('Захист запису: '): return EN['Захист запису: ']+text.split(': ',1)[1]
+    for old,new in (('Непідтримуваний заголовок: ','Unsupported header: '),('Зайві байти після записів: ','Extra bytes after records: '),('Відсутній або повторний msgctxt: ','Missing or duplicate msgctxt: '),('Некоректні лапки PO: рядок ','Invalid PO quoting: line '),('Невідомі ID у PO: ','Unknown IDs in PO: ')):
+        if text.startswith(old): return new+text[len(old):]
+    m=re.fullmatch(r'Збірку заблоковано: (\d+) проблем\. Файл не створено\.',text)
+    if m: return f'Build blocked: {m[1]} issues. No file was created.'
+    m=re.fullmatch(r'Запис (\d+): (.*)',text)
+    if m: return f'Record {m[1]}: '+error_text(m[2])
+    m=re.fullmatch(r'Непідтримуваний PO-синтаксис у рядку (\d+) \(plural тощо\)\.',text)
+    if m: return f'Unsupported PO syntax at line {m[1]} (plural, etc.).'
     return text
 def preference_path(path=None):
     return Path(path) if path is not None else Path(os.environ.get('LOCALAPPDATA') or Path.home()/'.config')/'MassioSnowdrop'/'settings.json'
-def load_language(path=None):
+def _read_preferences(path=None):
     try:
-        value=json.loads(preference_path(path).read_text(encoding='utf-8')).get('language')
-        return value if value in ('uk','en') else 'uk'
-    except (OSError,ValueError,AttributeError): return 'uk'
+        data=json.loads(preference_path(path).read_text(encoding='utf-8'))
+        return data if isinstance(data,dict) else {}
+    except (OSError,ValueError): return {}
+
+def _save_preference(key,value,path=None):
+    p=preference_path(path); p.parent.mkdir(parents=True,exist_ok=True)
+    data=_read_preferences(path); data[key]=value
+    tmp=p.with_suffix('.tmp'); tmp.write_text(json.dumps(data)+'\n',encoding='utf-8'); tmp.replace(p)
+
+def load_language(path=None):
+    value=_read_preferences(path).get('language')
+    return value if value in ('uk','en') else 'uk'
+
 def save_language(value,path=None):
     if value not in ('uk','en'): raise ValueError('Unsupported language')
-    p=preference_path(path); p.parent.mkdir(parents=True,exist_ok=True)
-    tmp=p.with_suffix('.tmp'); tmp.write_text(json.dumps({'language':value})+'\n',encoding='utf-8'); tmp.replace(p)
+    _save_preference('language',value,path)
+
+def load_target(path=None):
+    value=_read_preferences(path).get('target_language')
+    return value if isinstance(value,str) and value in LANGUAGES else 'uk'
+
+def save_target(value,path=None):
+    if value not in LANGUAGES: raise ValueError('Unsupported target language')
+    _save_preference('target_language',value,path)
+
+EN.update({
+    'Цільова мова PO': 'PO target language',
+    'Змінює лише метадані нового PO, не текст гри.': 'Changes only new PO metadata, not game text.',
+    'Налаштування': 'Settings',
+    'Непідтримувана цільова мова.': 'Unsupported target language.',
+    'Зберегти 1 рішення у нових PO?\nВхідні файли не змінюються.\n{dest}': 'Save 1 decision in new PO files?\nInput files are not modified.\n{dest}',
+    'Файл коротший за заголовок.': 'File is shorter than its header.',
+    'Неповний заголовок запису': 'Incomplete record header',
+    'Текст виходить за межі файла': 'Text extends beyond file boundary',
+    'Повторний ID': 'Duplicate ID',
+    'Побайтова перевірка не пройшла': 'Byte-for-byte verification failed',
+    'Внутрішня перевірка не пройшла.': 'Internal verification failed.',
+    'Неповний PO-запис': 'Incomplete PO entry',
+    'Потрібні чотири різні вхідні файли.': 'Four distinct input files are required.',
+    'PO-файли повинні мати різні назви.': 'PO files must have different names.',
+    'Синхронізація призначена для двох файлів субтитрів типу 7.': 'Synchronization requires two type-7 subtitle files.',
+    'Вхідні файли змінилися під час аналізу. Збережіть і закрийте Poedit.': 'Input files changed during analysis. Save and close Poedit.',
+    'Не вдалося однозначно знайти всі msgstr для зміни.': 'Could not uniquely locate all msgstr fields to update.',
+    'Контроль PO після зміни не пройдено.': 'PO verification after modification failed.',
+    'msgid не збігається з оригіналом': 'msgid does not match the original',
+})
 
 # Translate only generated presentation labels, never source text or translations.
 import re
